@@ -57,7 +57,7 @@ przez recenzenta: *„BAS sale jest necessary condition, nie nice-to-have"*.
 - **amend werdyktu**: przy 52–55 USD bez BAS sale IRR 13–16% (poniżej hurdle'a 20%),
   z BAS sale 23–25%. Próg graniczny ~47–48 USD.
 
-Pełny raport: [`REPORT.md`](REPORT.md) · plan + wznowienie: [`00-plan.md`](00-plan.md) · **jak zlecać sub-agentów: [`AGENTS.md`](AGENTS.md)**
+Pełny raport: [`REPORT.md`](REPORT.md) · plan + wznowienie: [`00-plan.md`](00-plan.md) · **jak zlecać sub-agentów: [`AGENTS.md`](AGENTS.md)** · **Atomic Chat internals: [`NOTES-atomic-chat-internals.md`](NOTES-atomic-chat-internals.md)**
 
 ## Użycie
 
