@@ -84,6 +84,7 @@ a `max_tokens z requestu` pochodzi z innej pliki w zależności od ścieżki (§
 | P6 | `finish_reason != stop` w łańcuchu | downstream czyta ucięty input | QC po każdym etapie; prze-runuj |
 | P7 | **Pi-agent omija extension patch** | cutoffy niżej niż 16384 | models.json per thread (§7) |
 | P8 | `maxTokens` w models.json = fallback rdzenia | „skoro assistant ma 65536..." | ścieżka pi czyta INNY plik (§7) |
+| P9 | reasoning-budget to feature **backendu**, nie modelu | strata-poly: thinking bez limitu → agent pisze całe zlecenie w reasoning, content=0 | switch na llama-server lub max_tokens z zapasem (§8) |
 
 ---
 
@@ -179,7 +180,62 @@ Dowód zawsze w session jsonl (`stopReason` + `usage.output`) — wartość `out
 
 ---
 
+## 8. CASE 2: agent pisze całe zlecenie w reasoning + restart od nowa (2026-12-06)
+
+**Objaw:** agent (pi, red team) pisze cały deliverable w bloku reasoning, content=0.
+Przerwanie (cutoff lub manualny stop) → „kontynuuj" startuje od zera.
+
+**Diagnoza (łańcuch dowodowy):**
+
+1. Backend = **strata-poly** (atomic-engine, IQ3_S). `strata-poly.exe` (161 MB):
+   **ZERO stringów** `reasoning_*` / `thinking_*` / `--reasoning*` → raw engine,
+   brak natywnego reasoning-budget. Cmdline: tylko `--serve --model --max-context`.
+2. **Live test:** `thinking_budget: 1024` — w `chat_template_kwargs` ORAZ top-level →
+   **obie zignorowane**. reasoning 22 429 / 22 772 znaków (~5600 tok = 5× ponad budget),
+   content=0, finish=length@8192. Myślenie leci aż do max_tokens.
+3. Czyli na strata-poly thinking ogranicza **tylko** `max_tokens`.
+4. `thinkingLevel: max` → model myśli całe zlecenie (heavy reasoner, xhigh).
+5. `max_tokens: 8192` (przed fixem CASE 1) → thinking zjada wszystko → content=0 → length.
+6. `reasoning_preserve: false` (feature llama.cpp b9837+) → ucięty reasoning padł między turami.
+7. „kontynuuj" → reasoning od nowa.
+
+**Dlaczego wcześniej działało (IQ4_XS na llama-server, wczoraj 22:26):**
+```
+llama-server ... --n-predict 16384 --reasoning-budget 8192
+  --reasoning-budget-message "Considering the limited time, I have to give the solution..."
+  --no-reasoning-preserve --ctx-size 116992
+```
+→ reasoning-budget 8192: po 8192 tok myślenia model **zmuszony odpowiedzieć** z tego co ma
+→ content płynie. **Switch backendów llama-server → strata-poly zabrał reasoning-budget.**
+
+**Rozstrzygnięte testem:**
+| Pytanie | Odpowiedź |
+|---|---|
+| strata-poly honorsuje `thinking_budget`? | **NIE** (chat_template_kwargs ani top-level) |
+| `--reasoning-budget` w cmdline strata-poly? | **BRAK** (tylko --serve/--model/--max-context) |
+| `reasoning_preserve` na strata-poly? | feature llama.cpp b9837+; strata-poly nie ma |
+| schema atomic-engine eksponuje `reasoning_budget`? | niejasno (brak proximity w schemacie) — do testu |
+
+**Fixy (ranked):**
+1. **`max_tokens: 32768`** (DONE, CASE 1) — miejsce na thinking + content. Cutoffy rzadsze,
+   ale jeśli thinking >25k, content nadal może zgłowieć.
+2. **Switch backendu na llama-server** (llamacpp) — `--reasoning-budget 8192` działa →
+   thinking cap, content zawsze płynie. **Strukturalny fix.** Trade-off: kwant IQ3_S vs IQ4_XS.
+3. **`reasoning_budget` w settings atomic-engine** — jeśli daemon (nie backend) egzekwuje.
+   Test: dodaj `"reasoning_budget": 8192` do sekcji atomic-engine, restart, czy cap działa.
+4. **Instructions** (behavioral): „pisz deliverable jako content, nie w myśli" — działa wszędzie.
+
+**Lekcja:** reasoning-budget to feature **backendu** (llama.cpp), nie modelu i nie pi.
+strata-poly go nie ma → thinking bez limitu. Switch backendów = zmiana capability,
+nie tylko kwantu. Objaw „agent pisze całe zlecenie w reasoning" = backend bez reasoning-budget
++ wysoki thinkingLevel + max_tokens za małe, by zmieścić myśl i content.
+
+---
+
 ## Changelog
 
 - **2026-12-06** — first entry: mapa ścieżek, stack limitów, CASE 1 (cutoff 8192 pi-agent),
   recipes diagnostics + live test.
+- **2026-12-06** — CASE 2: strata-poly nie ma reasoning-budget (test: `thinking_budget`
+  zignorowane w 2 miejscach); agent pisze deliverable w reasoning, content=0; switch
+  backendów llama-server→strata-poly zabrał `--reasoning-budget 8192`. + pułapka P9.
