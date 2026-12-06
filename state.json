@@ -1,0 +1,72 @@
+{
+  "01": {
+    "name": "dossier",
+    "status": "done",
+    "finish": "stop",
+    "prompt_tokens": 3271,
+    "completion_tokens": 6039,
+    "seconds": 36.9,
+    "chars": 16486,
+    "ts": "2026-12-06 02:49"
+  },
+  "02": {
+    "name": "forensic",
+    "status": "done",
+    "finish": "stop",
+    "prompt_tokens": 9414,
+    "completion_tokens": 8129,
+    "seconds": 49.6,
+    "chars": 23444,
+    "ts": "2026-12-06 02:50"
+  },
+  "03": {
+    "name": "bear-case",
+    "status": "done",
+    "finish": "stop",
+    "prompt_tokens": 17528,
+    "completion_tokens": 7871,
+    "seconds": 54.8,
+    "chars": 22749,
+    "ts": "2026-12-06 02:56"
+  },
+  "04": {
+    "name": "mock-ic",
+    "status": "done",
+    "finish": "stop",
+    "prompt_tokens": 25787,
+    "completion_tokens": 6622,
+    "seconds": 45.7,
+    "chars": 19820,
+    "ts": "2026-12-06 02:53"
+  },
+  "05": {
+    "name": "valuation",
+    "status": "done",
+    "finish": "stop",
+    "prompt_tokens": 23999,
+    "completion_tokens": 8100,
+    "seconds": 53.3,
+    "chars": 16760,
+    "ts": "2026-12-06 03:00"
+  },
+  "06": {
+    "name": "verdict",
+    "status": "done",
+    "finish": "stop",
+    "prompt_tokens": 40315,
+    "completion_tokens": 5472,
+    "seconds": 43.7,
+    "chars": 16399,
+    "ts": "2026-12-06 03:01"
+  },
+  "07": {
+    "name": "independent-review",
+    "status": "done",
+    "finish": "stop",
+    "prompt_tokens": 46158,
+    "completion_tokens": 9120,
+    "seconds": 69.4,
+    "chars": 22548,
+    "ts": "2026-12-06 03:09"
+  }
+}

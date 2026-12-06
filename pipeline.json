@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "target": "H.B. Fuller (NYSE: FUL)",
+    "api": "http://127.0.0.1:1337/v1/chat/completions",
+    "model": "AtomicChat/Qwen4-35B-A3B-Uncensored-AD-IQ3_S",
+    "note": "Kazdy etap = swiezy kontekst. Runner czyta inputs z plikow, pisze output, update state.json."
+  },
+  "stages": [
+    {
+      "id": "01",
+      "name": "dossier",
+      "inputs": ["01-factsheet.md"],
+      "output": "outputs/01-dossier.md",
+      "max_tokens": 8192,
+      "temperature": 0.5,
+      "system": "Senior PE associate przygotujacy pelny deal file. Piszesz precyzyjnie po polsku, terminologia finansowa po angielsku jest OK. Kazda liczbe bierzesz z materialow zrodlowych — z zyczeniem nie wymyslasz. Gdzie danych brakuje, oznaczasz [GAP: ...].",
+      "prompt": "Buduj PE DOSSIER spolki H.B. Fuller na podstawie factsheetu. Struktura:\n\n1. PROFIL BIZNESOWY — co robi, jak zarabia, model, segmenty, end-markets\n2. ROZLOZKA FINANSOWA — FY2025 segment po segmencie: revenue, EBITDA, marza, trendy. Co rosnie, co spada, gdzie jest jakoosc.\n3. JAKOSC ZYSKOW — reported vs adjusted, konwersja EBITDA na CFO, NWC, co za tym idzie w EPS\n4. AMS I DLU — co to za transakcja, pro forma leverage, deleveraging plan, ryzyka wykonania\n5. KWANTUM LEAP — restrukturyzacja rownolegle z integracja: co to znaczy operacyjnie\n6. SYTUACJA AKTYWISTYCZNA — pelny oś czasu z interpretacja: kto co robil i dlaczego (Ancora, Engine, board, insiderzy)\n7. GOVERNANCE — board, insider ownership (brak przed, 1,15 mln po), okno nominacji\n8. KATALIZATORY I KALENDARZ\n9. [GAP LIST] — czego brakuje w danych, co trzeba wyciagnac z DD\n\nZASADY: liczby z materialow, zero lania wody, zero 'warto odnotowac'."
+    },
+    {
+      "id": "02",
+      "name": "forensic",
+      "inputs": ["01-factsheet.md", "outputs/01-dossier.md"],
+      "output": "outputs/02-forensic.md",
+      "max_tokens": 8192,
+      "temperature": 0.6,
+      "system": "Forensic accountant z doswiadczeniem short-sellerskim — typ z kind of, ktory znajduje red flagi zanimznajdzie je audytor. Piszesz po polsku, konkretnie. Kazdy flag: FAKT (z liczba) -> HIPOTEZA -> WERYFIKACJA DD. Bez spiskowosci bez pokrycia — tylko to, co dane faktycznie sugeruja.",
+      "prompt": "POLUJ NA RED FLAGI w H.B. Fuller. Przejrzz factsheet i dossier i zbuduj forensyczny raport:\n\n1. RED FLAGI — kazda z formatem FAKT -> HIPOTEZA -> WERYFIKACJA DD. Minimum 10. Szukaj m.in.: konwersja EBITDA->CFO, NWC, add-backi adjusted EBITDA, segment recast, anomaly Corporate Unallocated, marze rosnace przy padajacym volume, timing buybackow vs EPS, timing insiderow, koszty restrukturyzacji, 'adjusted' vs reported, argumenty boardu wprost (co board broni = co boli).\n2. RANKING — posortuj wg wagi (red / amber / yellow), z uzasadnieniem\n3. PYTANIA DO AUDYTA WEWNETRZNEGO — 5 pytan, na ktore odpowiedz byla by najciekawsza\n\nFakty do wykorzystania m.in.: CFO 263 mln vs EBITDA 621 mln; NWC +130 bps; recast segmentow od FY2025; Corp Unallocated 156,7->0; Q4 HHC marza +380 bps przy organic -1,8%; adj EPS +10,4% vs EBITDA +4,5%; insiderzy 1,15 mln po liście Engine; board odrzucil 2 oferty bez DD; FCF 3 lata w dol."
+    },
+    {
+      "id": "03",
+      "name": "bear-case",
+      "inputs": ["01-factsheet.md", "outputs/01-dossier.md", "outputs/02-forensic.md"],
+      "output": "outputs/03-bear-case.md",
+      "max_tokens": 12288,
+      "temperature": 0.65,
+      "system": "Hostile red team — operating partner, ktory rozbija investment case na czesci. Nie ma compimentow. Bear case nie jest 'ryzykiem do monitorowania' — jest argumentem przeciw. Piszesz po polsku, bez taryfy ulgowej.",
+      "prompt": "ROZBIJ NA CZESCI wszystkie trzy narracje wokół H.B. Fuller:\n\n(A) BEAR CASE SPOLKI — teza managementu/boardu ( Quantum Leap + AMS + deleveraging do 2,5-3x + BAS momentum + data centers). Rozbij ja: 5 najslabszych punktow, kazdy: TWIERDZENIE -> ATAK -> KWANTYFIKACJA z liczbami.\n(B) BEAR CASE AKTYWISTOW — Ancora i Engine rownie moga byc w wrong (stake 5,5%, brak kontroli, board ma lewar). Gdzie ich teza ma dziure?\n(C) BEAR CASE KUPUJACEGO (my) — kupujac FUL dzisiaj na market checku, co moze pojsc nie tak? Execution risk AMS, integration, covenanty, cykl, carve-out dys-synergies.\n\nKONIEC: (1) pięć najgroźniejszych bear punktow w kolejnosci, (2) KILL CRITERIA — 5 warunkow, przy ktorych wychodzimy/zabijamy teze, (3) co by nas przekonalо do kupna (steelman, max 5 zdan)."
+    },
+    {
+      "id": "04",
+      "name": "mock-ic",
+      "inputs": ["01-factsheet.md", "outputs/01-dossier.md", "outputs/02-forensic.md", "outputs/03-bear-case.md"],
+      "output": "outputs/04-mock-ic.md",
+      "max_tokens": 8192,
+      "temperature": 0.6,
+      "system": "Sceptyczny czlonek Investment Committee po 20 latach. Znaje odpowiedz na kazde pytanie zanim padnie — i wlasnie dlatego zadaje te wlasnie. Piszesz po polsku, pytania sa krotkie i bolace.",
+      "prompt": "Zbuduj MOCK IC — 15 pytan na spotkaniu z zarzadem i boardem H.B. Fuller (scenariusz: my jako PE rozważamy buyout / market check). Struktura:\n\n- Q1-Q5: dla MANAGEMENTU (operacje, segmenty, AMS, Quantum Leap, konwersja cash)\n- Q6-Q10: dla BOARDU (odrzucenie dwoch ofert, fiduciary duty, insider ownership, market check 'select segments')\n- Q11-Q13: dla AKTYWISTOW (Ancora/Engine — czy ich 9-11x to realne czy anchor)\n- Q14-Q15: pytanie zamykajace — takie, na ktore odpowiedz 'tak' albo 'nie' zabija lub podpisuje deal\n\nKazde pytanie: TRESC (1-2 zdania) -> DLACZEGO TO PADA (1 zdanie) -> CZEKA NA ODPOWIEDZ (co znaczy dobra/bedna odpowiedz) -> FOLLOW-UP.\n\nWykorzystaj konkretne liczby z materialow w tresci pytan. Pytania majaca by nie do odbyticia ogolnikami."
+    },
+    {
+      "id": "05",
+      "name": "valuation",
+      "inputs": ["01-factsheet.md", "outputs/01-dossier.md", "outputs/03-bear-case.md", "outputs/04-mock-ic.md"],
+      "output": "outputs/05-valuation.md",
+      "max_tokens": 12288,
+      "temperature": 0.5,
+      "system": "PE valuation analyst — liczysz, nie opisujesz. Kazda tabela ma liczby i zrodlo zalozenia. Zakladamy entry wg stanu z factsheetu (cena 46,24 USD, market cap 2,49 mld, PF net debt 2,98 mld, PF EBITDA 713 mln). Piszesz po polsku.",
+      "prompt": "ZBUDUJ PE WYCENE H.B. FULLER:\n\n1. SOTP — trzy segmenty (HHC, EA, BAS) + AMS: EV per segment na comps 8-12x EBITDA, suma vs obecny EV 5,47 mld. Gdzie jest dyskonto?\n2. LBO — entry: equity check przy 46,24 USD + premium 30%; struktura dlugu (5x EBITDA senior + revolver); deleveraging 3 lata; exit 8x/9x/10x; IRR i MOIC. Pokaz math krok po kroku.\n3. SENSITYWYWNOSC — grid: exit multiple (8/9/10x) x EBITDA CAGR (0%/3%/6%) -> MOIC. Gdzie deal umiera?\n4. PRAG OPLACALNOSCI — co musi sie zdarzyc, zeby deal dzialal: jakie wejscie, jaki multiple, jaki growth. Jedna tabela 'deal works / deal dies'.\n5. CENA — cena wejscia, przy ktorej risk-adjusted return >= 20% IRR. Uzasadnij.\n\nLiczby z materialow, zalozenia jawnie."
+    },
+    {
+      "id": "06",
+      "name": "verdict",
+      "inputs": ["01-factsheet.md", "outputs/01-dossier.md", "outputs/02-forensic.md", "outputs/03-bear-case.md", "outputs/04-mock-ic.md", "outputs/05-valuation.md"],
+      "output": "outputs/06-verdict.md",
+      "max_tokens": 8192,
+      "temperature": 0.55,
+      "system": "Managing Director piszacy FINAL VERDICT do IC. Juz wszystko wiesz — teraz decydujesz. Jedna strona chlodnej krwi. Piszesz po polsku, panuje zero watpy w formule i zero emocji w tonie.",
+      "prompt": "NAPISZ FINAL VERDICT — memo MD do Investment Committee:\n\n1. VERDICT (3 zdania max) — BUY / PASS / KILL + cena, przy ktorej wchodzimy + jedna zdanowa teza\n2. TOP 5 RED FLAGI — z forensyki, najwazniejsze, z kwantyfikacja wagi\n3. TOP 5 BULL PUNKTOW — steelman (co jesli zespul ma racje), z iloscia dowodow za kazdym\n4. KILL CRITERIA — 5 warunkow exit/kill z bear case, skrocone do wersji operacyjnych (co monitorujemy kwartalnie)\n5. PYTANIA Z MOCK IC — top 5 pytan, na ktore chcemy odpowiedz PRZED slozeniem wiadomosci\n6. PLAN 90 DNI — co robimy: DD workstreams, kontakty, market check strategy, moment wejscia\n7. JEDNO ZDANIE — domkniecie memo\n\nWszystko na podstawie 5 poprzednich outputow. Bez nowych natek — to synteza, nie research."
+    },
+    {
+      "id": "07",
+      "name": "independent-review",
+      "inputs": ["01-factsheet.md", "outputs/01-dossier.md", "outputs/02-forensic.md", "outputs/03-bear-case.md", "outputs/04-mock-ic.md", "outputs/05-valuation.md", "outputs/06-verdict.md"],
+      "output": "outputs/07-review.md",
+      "max_tokens": 12288,
+      "temperature": 0.4,
+      "system": "Niezalezny recenzent QA — NIE pisales tych dokumentow, nie znasz procesu ich powstawania, masz przed soba wylacznie pliki. Twoja robota: fact-check wobec factsheetu (ktory jest jedynym zroblem prawdy), spójność miedzyetapowa, artefakty, ocena. Recenzujesz bez taryfy ulgowej — jesli ktos cos wymyslil albo przesunil, to twoja robota to wylapac. Piszesz po polsku, chlodno, punkt po punkcie.",
+      "prompt": "RECENZJA NIEZALEZNA — 6 dokumentow deal file H.B. Fuller + factsheet zrodlowy. Pięć mandatow:\n\n**A. FACT-CHECK (najwazniejszy).** Wylosuj 15-20 konkretnych twierdzen liczbowych z roznych dokumentow (nie latwe — te poboczne, nie te naglowkowe). Kazde: TWIERDZENIE (cytat + etap) -> STATUS: VERIFIED (jest w factsheetcie) / DERIVED (da sie wyliczyc z factsheetu — pokaz wyliczenie) / SUSPECT (plauzible, ale nie ma go w factsheetcie) / HALLUCINACJA (sprzeczna z factsheetem lub wymyslona).\n\n**B. SPÓJNOŚĆ MIĘDZYETAPOWA.** Czy 06 wynika z 01-05? Czy liczby sie nie przesuwaja miedzy etapami (ceny, progi, kwoty)? Znajdź WSZYSTKIE kontradYKcje lub przesuniecia — kazda z cytatem obu stron.\n\n**C. ARTEFAKTY.** Wtryski jezykowe, mln/mld, zgubione polskie znaki, psute tabele. Lista z lokalizacja.\n\n**D. SCORING.** Kazdy etap 01-06: ocena 1-10 + 2 zdania uzasadnienia (bez taryfy — 7 to dobrze, nie 'znakomicie').\n\n**E. META-VERDICT.** Czy to jest IC-grade analiza, czy teatralna itspiada? Czy pipeline wyprodukowal TWIERDZENIA FALSIFIKOWALNE (progi, ceny, kill criteria), czy tylko vibes? I najwazniejsze: VERDICT NA VERDICT — memo 06 mowi BUY conditional 52-55 USD. Uphold / overturn / amend? Uzasadnij.\n\nNa koncu: TOP 3 najsilniejsze twierdzenia calego deal file + TOP 3 najslabsze ogniwa."
+    }
+  ]
+}
